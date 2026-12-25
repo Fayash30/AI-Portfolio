@@ -1,10 +1,15 @@
 import Arrival from "./components/Arrival";
+import ArrivalOverlay from "./components/ArrivalOverlay";
 import SirByteDock from "./components/SirByteDock";
 
 export default function App() {
+  const classic =
+    new URLSearchParams(window.location.search)
+      .get("arrival") === "classic";
+
   return (
     <>
-      <Arrival />
+      {classic ? <Arrival /> : <ArrivalOverlay />}
 
       <section
         id="projects"
