@@ -363,3 +363,42 @@
     font-size: 1.2rem;
   }
 }
+
+/* Keep the approved portrait composition while making the CV discoverable. */
+.arrival-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.arrival-resume {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 14px;
+  min-height: 48px;
+  color: var(--gold-bright);
+  border: 1px solid #d4af6560;
+  border-radius: 6px;
+  background: #08090d80;
+  font-size: .85rem;
+  font-weight: 600;
+  transition: border-color .25s, background .25s;
+}
+
+.arrival-resume:hover {
+  border-color: var(--gold);
+  background: #d4af6516;
+}
+
+.arrival-resume:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .arrival-actions {
+    justify-content: center;
+  }
+}

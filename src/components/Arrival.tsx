@@ -1,9 +1,10 @@
 import { useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { FaGithub, FaLinkedinIn } from "react-icons/fa6";
+import { FaFilePdf, FaGithub, FaLinkedinIn } from "react-icons/fa6";
 
 import portrait from "../assets/fayash-cutout.png";
+import { resumeUrl } from "../data/contact";
 import "./Arrival.css";
 
 gsap.registerPlugin(useGSAP);
@@ -97,9 +98,14 @@ export default function Arrival() {
             <span>Engineer.</span>
           </h2>
 
-          <a href="#projects" className="arrival-cta">
-            Explore my work
-          </a>
+          <div className="arrival-actions">
+            <a href="#projects" className="arrival-cta">
+              Explore my work
+            </a>
+            <a href={resumeUrl} className="arrival-resume" target="_blank" rel="noreferrer">
+              <FaFilePdf size={15} aria-hidden="true" /> View resume
+            </a>
+          </div>
         </div>
 
         <div className="overlay-details overlay-reveal">
@@ -120,3 +126,4 @@ export default function Arrival() {
     </section>
   );
 }
+

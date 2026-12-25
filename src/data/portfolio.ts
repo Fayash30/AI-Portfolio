@@ -41,6 +41,8 @@ export const projects: Project[] = [
     proofLabel: "test turns in the evaluation benchmark",
     image: astrixPreview,
     imageAlt: "Astrix IT support interface with a private knowledge answer and agent execution trace",
+    repository: "https://github.com/Fayash30/Astrix_Agentic_Bot",
+    demo: "https://astrix-it-agent.onrender.com/",
   },
   {
     id: "agentgate",
@@ -83,7 +85,7 @@ export const projects: Project[] = [
     proof: "PDF + JD",
     proofLabel: "two inputs, one structured analysis",
     image: resumeMatchPreview,
-    imageAlt: "ResumeMatch AI interface showing the PDF upload and job description inputs",
+    imageAlt: "ResumeMatch AI landing page introducing the AI-powered resume analysis",
     repository: "https://github.com/Fayash30/ai-resume-reviewer",
     demo: "https://resumereviewerai.netlify.app/",
   },
@@ -116,26 +118,30 @@ export const focusAreas = [
 export const skillGroups = [
   {
     title: "Languages & fundamentals",
+    shortLabel: "Languages",
     description: "The foundations of reliable software.",
     skills: ["Python", "SQL", "Java (intermediate)", "JavaScript", "HTML / CSS"],
     icon: "code",
   },
   {
     title: "Agents & retrieval",
+    shortLabel: "Agents & RAG",
     description: "Orchestration, grounding and memory.",
     skills: ["LangGraph", "LangChain", "RAG", "Pinecone", "ChromaDB", "FAISS", "Embeddings"],
     icon: "agent",
   },
   {
     title: "Applied AI & evaluation",
+    shortLabel: "Evaluation",
     description: "Understand, evaluate and improve model behavior.",
-    skills: ["Gemini", "Groq", "Prompt engineering", "SFT", "RLHF", "LLM evaluation", "LangSmith", "Guardrails"],
+    skills: ["Gemini", "Groq", "Prompt engineering", "SFT", "RLHF", "LLM evaluation", "LangSmith", "Guardrails", "Scikit-learn", "TensorFlow"],
     icon: "evaluate",
   },
   {
     title: "Application engineering",
+    shortLabel: "Engineering",
     description: "Deliver intelligence as working products.",
-    skills: ["FastAPI", "React", "Vite", "REST APIs", "PostgreSQL", "SQLite", "Git", "Pytest"],
+    skills: ["FastAPI", "React", "Vite", "REST APIs", "PostgreSQL", "SQLite", "Git", "Pytest", "Node.js", "Docker", "Postman"],
     icon: "server",
   },
 ] as const;

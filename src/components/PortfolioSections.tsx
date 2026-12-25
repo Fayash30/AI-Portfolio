@@ -6,22 +6,22 @@ import {
   FaArrowRight,
   FaArrowUp,
   FaArrowUpRightFromSquare,
-  FaBrain,
-  FaBriefcase,
-  FaCode,
   FaCodeBranch,
-  FaDatabase,
+  FaDownload,
+  FaEnvelope,
   FaExpand,
   FaGithub,
   FaGraduationCap,
   FaLinkedinIn,
   FaLocationDot,
   FaMagnifyingGlass,
-  FaServer,
   FaShieldHalved,
   FaXmark,
 } from "react-icons/fa6";
-import { projects, focusAreas, skillGroups } from "../data/portfolio";
+import { projects, focusAreas } from "../data/portfolio";
+import { contactMailto, resumeFilename, resumeUrl } from "../data/contact";
+import turingWordmark from "../assets/turing-wordmark.png";
+import Arsenal from "./Arsenal";
 import "./PortfolioSections.css";
 
 type SectionProps = {
@@ -271,8 +271,7 @@ export function Experience() {
     >
       <div className="experience-layout">
         <aside className="experience-summary" data-forge-content>
-          <div className="experience-symbol"><FaBriefcase aria-hidden="true" /></div>
-          <h3>Turing</h3>
+          <h3 className="experience-brand"><img src={turingWordmark} alt="Turing" /></h3>
           <p className="experience-total">2+ <span>years</span></p>
           <p>LLM training, evaluation and quality assurance, including internship experience.</p>
           <div className="experience-context">
@@ -282,18 +281,18 @@ export function Experience() {
         <div className="experience-timeline" data-forge-content>
           <article className="experience-entry">
             <div className="experience-node" aria-hidden="true" />
-            <span className="experience-stage">Quality assurance & delivery</span>
-            <h3>QA Reviewer / Delivery Data Analyst</h3>
-            <p>Reviewed LLM training and evaluation deliverables against structured guidelines, provided actionable feedback, and supported consistency across complex agentic tasks.</p>
+            <span className="experience-stage">Aug 2025 – Present · Full-time</span>
+            <h3>Delivery Data Analyst <span className="experience-role-note">/ QA Reviewer</span></h3>
+            <p>Reviewed LLM training and evaluation deliverables across 4+ AI projects, provided targeted quality feedback, and evaluated 140+ agentic AI scenarios covering tool use, multi-step execution and human approvals.</p>
             <div className="technology-tags">
               <span>Quality review</span><span>Feedback loops</span><span>Agentic evaluation</span>
             </div>
           </article>
           <article className="experience-entry">
             <div className="experience-node" aria-hidden="true" />
-            <span className="experience-stage">LLM training & evaluation</span>
-            <h3>LLM Annotator</h3>
-            <p>Created and evaluated supervised fine-tuning and RLHF data, assessing code generation, multi-turn reasoning, instruction-following and tool-use behavior.</p>
+            <span className="experience-stage">Aug 2024 – Aug 2025 · Internship</span>
+            <h3>Delivery Data Analyst Intern</h3>
+            <p>Contributed to 8 enterprise LLM projects involving SFT, RLHF and model evaluation. Created and refined training data through ideal response writing, output ranking, model failure analysis and multi-turn assessments.</p>
             <div className="technology-tags">
               <span>SFT</span><span>RLHF</span><span>Reasoning</span><span>Steerability</span>
             </div>
@@ -310,47 +309,15 @@ export function Experience() {
   );
 }
 
-const skillIcons = {
-  code: FaCode,
-  agent: FaBrain,
-  evaluate: FaMagnifyingGlass,
-  server: FaServer,
-};
-
 export function Skills() {
   return (
     <PortfolioSection
       id="skills"
       title="The Arsenal."
-      description="The tools I use to design, evaluate and deliver AI-powered applications."
+      description="Explore the engineering stack behind the systems I build."
       className="skills-section"
     >
-      <div className="skills-grid" data-forge-content>
-        {skillGroups.map((group) => {
-          const Icon = skillIcons[group.icon];
-          return (
-            <article className="skill-group" key={group.title}>
-              <div className="skill-group-icon"><Icon aria-hidden="true" /></div>
-              <div className="skill-group-copy">
-                <h3>{group.title}</h3>
-                <p>{group.description}</p>
-              </div>
-              <div className="skill-tags" aria-label={group.title}>
-                {group.skills.map((skill) => <span key={skill}>{skill}</span>)}
-              </div>
-            </article>
-          );
-        })}
-      </div>
-      <div className="skills-workflow" data-forge-content>
-        <div><FaDatabase aria-hidden="true" /><span>Data & retrieval</span></div>
-        <FaArrowRight className="workflow-arrow" aria-hidden="true" />
-        <div><FaBrain aria-hidden="true" /><span>Agents & reasoning</span></div>
-        <FaArrowRight className="workflow-arrow" aria-hidden="true" />
-        <div><FaShieldHalved aria-hidden="true" /><span>Evaluation & controls</span></div>
-        <FaArrowRight className="workflow-arrow" aria-hidden="true" />
-        <div><FaServer aria-hidden="true" /><span>Application delivery</span></div>
-      </div>
+      <Arsenal />
     </PortfolioSection>
   );
 }
@@ -364,13 +331,19 @@ export function Contact() {
           <h3>Let's build something <em>intelligent.</em></h3>
           <p>I'm interested in AI engineering, LLM-powered products and agentic systems. If you're building something in that space, I'd love to hear from you.</p>
           <div className="contact-actions">
-            <a href="https://www.linkedin.com/in/mohamedfayash/" className="forge-solid-link" target="_blank" rel="noreferrer">
+            <a href={contactMailto} className="forge-solid-link">
+              <FaEnvelope aria-hidden="true" /> Email me
+            </a>
+            <a href="https://www.linkedin.com/in/mohamedfayash/" className="forge-outline-link" target="_blank" rel="noreferrer">
               <FaLinkedinIn aria-hidden="true" /> Connect on LinkedIn
               <FaArrowUpRightFromSquare aria-hidden="true" size={13} />
             </a>
             <a href="https://github.com/Fayash30" className="forge-outline-link" target="_blank" rel="noreferrer">
               <FaGithub aria-hidden="true" /> GitHub
               <FaArrowUpRightFromSquare aria-hidden="true" size={13} />
+            </a>
+            <a href={resumeUrl} download={resumeFilename} className="forge-outline-link">
+              <FaDownload aria-hidden="true" /> Download resume
             </a>
           </div>
         </div>

@@ -680,19 +680,6 @@
   min-width: 0;
 }
 
-.experience-symbol {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  color: var(--gold);
-  border: 1px solid var(--border);
-  background: #d4af6510;
-  border-radius: 8px;
-  margin-bottom: 22px;
-  font-size: 1.35rem;
-}
-
 .experience-summary h3 {
   margin: 0;
   font-size: 2rem;
@@ -795,103 +782,6 @@
 .experience-entry p {
   font-size: .96rem;
   margin: 0 0 19px;
-}
-
-/* Skills — a practical engineering stack, not arbitrary percentages */
-.skills-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.skill-group {
-  position: relative;
-  min-width: 0;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-content: start;
-  gap: 18px;
-  background: linear-gradient(145deg, #191a20e8, #101117ed);
-  border: 1px solid var(--border);
-  padding: clamp(20px, 3vw, 32px);
-  border-radius: 8px;
-  transition: border-color .3s ease, background .3s ease;
-}
-
-.skill-group:hover {
-  border-color: #d4af6580;
-  background: linear-gradient(145deg, #d4af6516, #101117f5);
-}
-
-.skill-group-icon {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  background: #d4af6514;
-  border: 1px solid #d4af6535;
-  border-radius: 7px;
-  color: var(--gold-bright);
-  font-size: 1.2rem;
-}
-
-.skill-group-copy h3 {
-  margin: 0 0 5px;
-  font-size: clamp(1rem, 1.7vw, 1.3rem);
-  line-height: 1.2;
-}
-
-.skill-group-copy p {
-  margin: 0;
-  font-size: .82rem;
-}
-
-.skill-tags {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.skill-tags span {
-  padding: 8px 11px;
-  border: 1px solid #d4af652f;
-  border-radius: 4px;
-  background: #08090d65;
-  color: #e7dfd0;
-  font-size: .83rem;
-}
-
-.skills-workflow {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
-  align-items: center;
-  gap: 14px;
-  margin-top: 27px;
-  padding: 22px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: #0c0d12e0;
-}
-
-.skills-workflow > div {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 11px;
-  color: #ded5c4;
-  font-size: .82rem;
-  text-align: center;
-}
-
-.skills-workflow > div svg {
-  color: var(--gold);
-  font-size: 1.28rem;
-}
-
-.workflow-arrow {
-  color: #d4af6550;
-  font-size: .85rem;
 }
 
 /* Contact — minimal, actionable final destination */
@@ -1042,14 +932,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .skills-workflow {
-    gap: 9px;
-    padding: 16px;
-  }
-
-  .skills-workflow > div {
-    font-size: .74rem;
-  }
 }
 
 @media (max-width: 600px) {
@@ -1119,19 +1001,6 @@
     left: -23px;
   }
 
-  .skills-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-
-  .skills-workflow {
-    grid-template-columns: 1fr 1fr;
-    gap: 24px 8px;
-  }
-
-  .workflow-arrow {
-    display: none;
-  }
 
   .contact-composition {
     padding: 26px 20px;
@@ -1168,4 +1037,24 @@
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+/* Turing's supplied wordmark identifies the employer, not an endorsement. */
+.experience-summary .experience-brand {
+  line-height: 1;
+  margin: 0 0 20px;
+}
+
+.experience-brand img {
+  display: block;
+  width: 220px;
+  max-width: 100%;
+  height: auto;
+  mix-blend-mode: screen;
+}
+
+.experience-role-note {
+  color: var(--muted);
+  font-size: .78em;
+  font-weight: 400;
 }
