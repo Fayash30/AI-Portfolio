@@ -1,0 +1,271 @@
+.forge-flow {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Persistent atmospheric layer */
+
+.forge-atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.forge-viewport {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+/* Neural Core */
+
+.forge-core {
+  position: absolute;
+  top: 50%;
+  right: clamp(40px, 8vw, 140px);
+
+  width: clamp(180px, 24vw, 360px);
+  aspect-ratio: 1;
+
+  transform: translateY(-50%);
+  opacity: 0.75;
+}
+
+.forge-core-glow {
+  position: absolute;
+  inset: -30%;
+
+  background: radial-gradient(
+    circle,
+    #d4af6518,
+    #ff793908 35%,
+    transparent 68%
+  );
+}
+
+.forge-core-boundary {
+  position: absolute;
+  inset: 3%;
+
+  border: 1px dashed #d4af6540;
+  border-radius: 50%;
+}
+
+.forge-core-rotor {
+  position: absolute;
+  inset: 10%;
+
+  border: 1px solid #d4af6525;
+  border-radius: 50%;
+}
+
+.forge-orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+
+  width: 100%;
+  height: 42%;
+
+  border: 1px solid #d4af6580;
+  border-radius: 50%;
+
+  transform: translate(-50%, -50%)
+    rotate(var(--orbit-angle));
+}
+
+.forge-orbit:nth-child(1) {
+  --orbit-angle: 0deg;
+}
+
+.forge-orbit:nth-child(2) {
+  --orbit-angle: 60deg;
+}
+
+.forge-orbit:nth-child(3) {
+  --orbit-angle: 120deg;
+}
+
+/* Neural nodes */
+
+.forge-orbit::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: 50%;
+
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+  background: var(--gold-bright);
+
+  transform: translateY(-50%);
+  box-shadow: 0 0 12px var(--gold);
+}
+
+/* Central energy nucleus */
+
+.forge-nucleus {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+
+  width: 13%;
+  aspect-ratio: 1;
+
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+
+  background: radial-gradient(
+    circle at 35% 30%,
+    #fff5c5,
+    var(--gold-bright) 30%,
+    #b77829 65%,
+    #573213
+  );
+
+  box-shadow:
+    0 0 25px #d4af6590,
+    0 0 65px #d4af6530;
+}
+
+/* Embers */
+
+.forge-embers {
+  position: absolute;
+  inset: -15%;
+}
+
+.forge-embers span {
+  position: absolute;
+
+  width: 3px;
+  height: 3px;
+
+  background: var(--ember);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--ember);
+
+  opacity: 0.65;
+}
+
+.forge-embers span:nth-child(1) {
+  top: 16%;
+  left: 20%;
+}
+
+.forge-embers span:nth-child(2) {
+  top: 30%;
+  left: 85%;
+}
+
+.forge-embers span:nth-child(3) {
+  top: 65%;
+  left: 8%;
+}
+
+.forge-embers span:nth-child(4) {
+  top: 84%;
+  left: 70%;
+}
+
+.forge-embers span:nth-child(5) {
+  top: 90%;
+  left: 35%;
+}
+
+.forge-embers span:nth-child(6) {
+  top: 12%;
+  left: 68%;
+}
+
+/* Scroll progression trail */
+
+.forge-trail {
+  position: absolute;
+  top: 15%;
+  bottom: 15%;
+  right: 3%;
+
+  width: 2px;
+  background: #d4af6520;
+
+  border-radius: 4px;
+}
+
+.forge-trail-fill {
+  width: 100%;
+  height: 100%;
+
+  background: linear-gradient(
+    var(--gold),
+    var(--ember)
+  );
+
+  border-radius: 4px;
+  transform-origin: top;
+  transform: scaleY(0);
+
+  box-shadow: 0 0 12px var(--gold);
+}
+
+/* Section ignition */
+
+.forge-flow > .portfolio-section {
+  position: relative;
+  z-index: 1;
+}
+
+.forge-flow > .portfolio-section::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: 1px;
+
+  background: linear-gradient(
+    90deg,
+    var(--gold-bright),
+    #d4af6540 55%,
+    transparent
+  );
+
+  transform-origin: left;
+  transform: scaleX(var(--forge-ignition, 1));
+
+  pointer-events: none;
+  box-shadow: 0 0 12px #d4af6530;
+}
+
+/* Mobile */
+
+@media (max-width: 900px) {
+  .forge-core {
+    width: 240px;
+    right: -65px;
+    opacity: 0.25;
+  }
+
+  .forge-trail {
+    right: 10px;
+  }
+
+  .forge-embers {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forge-trail {
+    display: none;
+  }
+
+  .forge-core {
+    opacity: 0.25;
+  }
+}
