@@ -22,3 +22,14 @@
     max-width: 90px;
   }
 }
+
+@media (max-width: 900px) {
+  .sir-byte-dock {
+    right: 12px;
+    bottom: calc(115px + env(safe-area-inset-bottom));
+  }
+
+  .sir-byte-dock .sir-byte {
+    max-width: 90px;
+  }
+}

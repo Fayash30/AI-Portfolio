@@ -281,3 +281,85 @@
     margin-bottom: 24px;
   }
 }
+
+/* Cinematic mobile composition */
+
+@media (max-width: 900px) {
+  .overlay-stage {
+    padding: 36px 0 110px;
+  }
+
+  .overlay-name {
+    position: relative;
+    z-index: 1;
+
+    font-size: clamp(1.8rem, 9vw, 5rem);
+    line-height: 1.1;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+  }
+
+  .overlay-portrait-wrap {
+    position: relative;
+    z-index: 2;
+
+    width: min(100%, 460px);
+    max-width: 100%;
+    height: auto;
+
+    margin-top: clamp(-76px, -10vw, -38px);
+  }
+
+  .overlay-portrait {
+    width: 100%;
+    height: auto;
+
+    mask-image:
+      linear-gradient(
+        to bottom,
+        black 0%,
+        black 55%,
+        transparent 100%
+      ),
+      linear-gradient(
+        to right,
+        transparent 0%,
+        black 12%,
+        black 88%,
+        transparent 100%
+      );
+
+    mask-composite: intersect;
+  }
+
+  .overlay-orbits {
+    top: clamp(150px, 42vw, 340px);
+    width: min(84vw, 480px);
+
+    box-shadow:
+      0 0 0 16px #d4af6508,
+      0 0 0 38px #d4af6505,
+      0 0 60px #d4af6510;
+  }
+
+  .overlay-role {
+    position: relative;
+    z-index: 3;
+
+    margin-top: clamp(-74px, -11vw, -40px);
+  }
+
+  .overlay-role h2 {
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    margin-bottom: 22px;
+  }
+
+  .overlay-details {
+    margin-top: 32px;
+    max-width: 340px;
+  }
+
+  .overlay-details .overlay-tagline {
+    font-size: 1.2rem;
+  }
+}
