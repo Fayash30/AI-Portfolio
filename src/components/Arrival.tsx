@@ -3,13 +3,13 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { FaGithub, FaLinkedinIn } from "react-icons/fa6";
 
-import portrait from "../assets/fayash-portrait.png";
+import portrait from "../assets/fayash-cutout.png";
 import "./Arrival.css";
 
 gsap.registerPlugin(useGSAP);
 
 export default function Arrival() {
-  const arrivalRef = useRef<HTMLElement>(null);
+  const containerRef = useRef<HTMLElement>(null);
 
   useGSAP(() => {
     if (
@@ -20,24 +20,35 @@ export default function Arrival() {
       return;
     }
 
-    gsap.from(".arrival-reveal", {
-      y: 35,
-      opacity: 0,
-      duration: 1.2,
-      stagger: 0.15,
-      ease: "power3.out",
-    });
+    const timeline = gsap.timeline();
 
-    gsap.from(".portrait-stage", {
-      opacity: 0,
-      scale: 0.96,
-      duration: 1.6,
-      ease: "power2.out",
-    });
-  }, { scope: arrivalRef });
+    timeline
+      .from(".overlay-name", {
+        y: 60,
+        opacity: 0,
+        duration: 1.2,
+        ease: "power3.out",
+      })
+      .from(".overlay-portrait", {
+        y: 50,
+        opacity: 0,
+        duration: 1.4,
+        ease: "power3.out",
+      }, "-=0.8")
+      .from(".overlay-reveal", {
+        y: 25,
+        opacity: 0,
+        stagger: 0.12,
+        duration: 0.8,
+      }, "-=0.6");
+  }, { scope: containerRef });
 
   return (
-    <section className="arrival" id="home" ref={arrivalRef}>
+    <section
+      className="arrival-overlay"
+      id="home"
+      ref={containerRef}
+    >
       <header className="arrival-nav">
         <a className="wordmark" href="#home">
           Mohamed <span>Fayash</span>
@@ -64,55 +75,44 @@ export default function Arrival() {
         </nav>
       </header>
 
-      <div className="arrival-layout">
-        <div className="arrival-intro">
-          <p className="arrival-eyebrow arrival-reveal">
-            HELLO, WORLD. I'M
-          </p>
+      <div className="overlay-stage">
+        <div className="overlay-orbits" aria-hidden="true" />
 
-          <h1 className="arrival-name arrival-reveal">
-            Mohamed
-            <span>Fayash.</span>
-          </h1>
+        <h1 className="overlay-name">
+          Mohamed <span>Fayash</span>
+        </h1>
 
-          <a
-            href="#projects"
-            className="arrival-cta arrival-reveal"
-          >
-            Explore my work
-          </a>
+        <div className="overlay-portrait-wrap">
+          <img
+            src={portrait}
+            alt="Mohamed Fayash"
+            className="overlay-portrait"
+            fetchPriority="high"
+          />
         </div>
 
-        <div className="portrait-stage">
-          <div className="portrait-frame">
-            <img
-              src={portrait}
-              alt="Portrait of Mohamed Fayash"
-              className="arrival-portrait"
-              fetchPriority="high"
-            />
-          </div>
-
-          <div className="neural-core" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-            <i />
-          </div>
-        </div>
-
-        <div className="arrival-description">
-          <h2 className="arrival-reveal">
+        <div className="overlay-role overlay-reveal">
+          <h2>
             AI & LLM
             <span>Engineer.</span>
           </h2>
 
-          <p className="arrival-reveal">
-            Building intelligent systems that
-            reason, retrieve and act.
+          <a href="#projects" className="arrival-cta">
+            Explore my work
+          </a>
+        </div>
+
+        <div className="overlay-details overlay-reveal">
+          <p className="overlay-tagline">
+            Forging intelligence from code.
           </p>
 
-          <p className="arrival-status arrival-reveal">
+          <p>
+            Building intelligent systems that reason,
+            retrieve and act.
+          </p>
+
+          <p className="overlay-status">
             Open to opportunities
           </p>
         </div>
