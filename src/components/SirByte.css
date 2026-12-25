@@ -1,0 +1,98 @@
+.sir-byte {
+  aspect-ratio: 1;
+  max-width: 100%;
+  background-size: 400% 200%;
+  background-repeat: no-repeat;
+  transform-origin: center bottom;
+  filter: drop-shadow(0 0 18px #d4af6525);
+}
+
+.sir-byte--idle {
+  animation:
+    breathe 3s ease-in-out infinite,
+    blink 5s steps(1, end) infinite;
+}
+
+.sir-byte--sleeping {
+  animation: breathe 3s ease-in-out infinite;
+}
+
+.sir-byte--pointing {
+  animation: sway 1.8s ease-in-out infinite;
+}
+
+.sir-byte--thinking,
+.sir-byte--reading {
+  animation: breathe 2s ease-in-out infinite;
+}
+
+.sir-byte--celebrating {
+  animation: celebrate 0.8s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.025); }
+}
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
+@keyframes celebrate {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sir-byte {
+    animation: none;
+  }
+}
+
+@keyframes blink {
+  0%, 94% {
+    background-position: 0% 0%;
+  }
+
+  95% {
+    background-position: 100% 0%;
+  }
+
+  96% {
+    background-position: 0% 100%;
+  }
+
+  98% {
+    background-position: 100% 100%;
+  }
+
+  99%, 100% {
+    background-position: 0% 0%;
+  }
+}
+
+.sir-byte--wave {
+  animation: waveFrames 1.2s steps(1, end) infinite;
+}
+
+.sir-byte--typing {
+  animation: typingFrames 0.6s steps(1, end) infinite;
+}
+
+@keyframes waveFrames {
+  0%   { background-position: 0% 0%; }
+  25%  { background-position: 33.333% 0%; }
+  50%  { background-position: 66.667% 0%; }
+  75%  { background-position: 100% 0%; }
+  100% { background-position: 0% 0%; }
+}
+
+@keyframes typingFrames {
+  0%   { background-position: 0% 100%; }
+  25%  { background-position: 33.333% 100%; }
+  50%  { background-position: 66.667% 100%; }
+  75%  { background-position: 100% 100%; }
+  100% { background-position: 0% 100%; }
+}

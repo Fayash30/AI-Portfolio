@@ -1,0 +1,56 @@
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource/cinzel/600.css";
+
+:root {
+  --background: #08090d;
+  --surface: #14161c;
+  --gold: #d4af65;
+  --gold-bright: #f5d591;
+  --ember: #ff7939;
+  --text: #ede8dc;
+  --muted: #a8a49c;
+  --border: #d4af6530;
+
+  font-family: "Space Grotesk Variable", sans-serif;
+  color: var(--text);
+  background: var(--background);
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: var(--gold);
+  color: var(--background);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
