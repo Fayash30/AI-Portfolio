@@ -91,6 +91,25 @@ export default function ForgeFlow({
             }
           );
 
+          section.querySelectorAll<HTMLElement>("[data-forge-content]").forEach((element) => {
+            gsap.fromTo(
+              element,
+              { y: 24, opacity: 0 },
+              {
+                y: 0,
+                opacity: 1,
+                duration: 0.75,
+                ease: "power3.out",
+                clearProps: "transform,opacity",
+                scrollTrigger: {
+                  trigger: element,
+                  start: "top 88%",
+                  once: true,
+                },
+              }
+            );
+          });
+
           if (heading) {
             reveal.fromTo(
               heading,

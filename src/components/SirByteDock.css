@@ -33,3 +33,15 @@
     max-width: 90px;
   }
 }
+
+/* Compact companion on phones, adjacent to the dock rather than the reading area. */
+@media (max-width: 600px) {
+  .sir-byte-dock {
+    bottom: calc(87px + env(safe-area-inset-bottom));
+    right: 9px;
+  }
+
+  .sir-byte-dock .sir-byte {
+    max-width: 72px;
+  }
+}

@@ -168,3 +168,14 @@
     transform: none;
   }
 }
+
+@media (max-width: 380px) {
+  .navigation-dock {
+    width: calc(100% - 20px);
+  }
+
+  .dock-link {
+    font-size: 0.55rem;
+    letter-spacing: -0.02em;
+  }
+}
