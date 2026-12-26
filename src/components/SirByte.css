@@ -91,10 +91,11 @@
   100% { background-position: 0% 100%; }
 }
 
-/* Four original 3D-style running poses; the feet and arms really cycle. */
+/* Four equally timed poses: near-leg contact/passing, then far-leg
+   contact/passing. Mirror only the whole sprite for the leftward run. */
 .sir-byte--running-left,
 .sir-byte--running-right {
-  animation: byteRunFrames 0.72s steps(1, end) infinite;
+  animation: byteRunFrames 0.88s steps(1, end) infinite;
 }
 
 .sir-byte--running-left {
