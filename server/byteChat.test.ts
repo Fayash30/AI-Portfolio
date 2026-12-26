@@ -14,7 +14,7 @@ function request(messages: unknown = [{ role: "user", content: "Tell me about Ag
   });
 }
 function upstream(reply: string, links: unknown[] = []) {
-  return Response.json({ choices: [{ message: { content: JSON.stringify({ reply, links }) } }] });
+  return Response.json({ choices: [{ message: { content: reply + (links.length ? "\n[[links: " + links.join(", ") + "]]" : "") } }] });
 }
 
 test("portfolio facts and private configuration are kept separate", () => {
@@ -36,7 +36,7 @@ test("valid conversation goes to Groq with bounded generation and safe links", a
       const body = JSON.parse(String(init?.body));
       assert.equal(body.model, "custom-model");
       assert.equal(body.max_completion_tokens, 500);
-      assert.equal(body.response_format.type, "json_object");
+      assert.equal(body.response_format, undefined);
       assert.ok(body.messages[0].content.includes("projects section"));
       assert.equal(body.messages[1].role, "user");
       assert.equal(body.messages[2].role, "assistant");
@@ -61,7 +61,7 @@ test("valid conversation goes to Groq with bounded generation and safe links", a
   assert.equal(calls, 1);
 });
 
-test("the default GPT-OSS model uses low reasoning and strict structured output", async () => {
+test("the default GPT-OSS model uses low reasoning and does not require JSON mode", async () => {
   let calls = 0;
   const handle = createByteChatHandler({
     apiKey: key,
@@ -71,10 +71,8 @@ test("the default GPT-OSS model uses low reasoning and strict structured output"
       assert.equal(body.model, "openai/gpt-oss-20b");
       assert.equal(body.reasoning_effort, "low");
       assert.equal(body.max_completion_tokens, 1500);
-      assert.equal(body.response_format.type, "json_schema");
-      assert.equal(body.response_format.json_schema.strict, true);
-      assert.deepEqual(body.response_format.json_schema.schema.required, ["reply", "links"]);
-      assert.equal(body.response_format.json_schema.schema.additionalProperties, false);
+      assert.equal(body.response_format, undefined);
+      assert.ok(body.messages[0].content.includes("Speak directly in plain text"));
       return upstream("Well met!", ["about"]);
     },
   });
@@ -82,6 +80,58 @@ test("the default GPT-OSS model uses low reasoning and strict structured output"
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { reply: "Well met!", links: ["about"] });
   assert.equal(calls, 1);
+});
+
+test("the previously failing playful follow-up accepts ordinary text with no JSON or footer", async () => {
+  const messages = [
+    { role: "user", content: "Why should I hire Fayash?" },
+    { role: "assistant", content: "He builds agentic systems and works on evaluation." },
+    { role: "user", content: "Is Fayash a good engineer or did you build everything for him?" },
+  ];
+  let calls = 0;
+  const handle = createByteChatHandler({
+    apiKey: key,
+    fetcher: async (_input, init) => {
+      calls++;
+      const providerRequest = JSON.parse(String(init?.body));
+      assert.equal(providerRequest.response_format, undefined);
+      assert.deepEqual(providerRequest.messages.slice(1), messages);
+      return Response.json({ choices: [{ message: {
+        content: "Ha! A cheeky question, traveller. Judge the engineer by his work!",
+        reasoning: "This separate field should never be displayed.",
+      } }] });
+    },
+  });
+  const result = await handle(request(messages));
+  assert.equal(result.status, 200);
+  assert.deepEqual(await result.json(), {
+    reply: "Ha! A cheeky question, traveller. Judge the engineer by his work!",
+    links: [],
+  });
+  assert.equal(calls, 1);
+});
+
+test("safe links are preserved even when the model omits metadata", async () => {
+  const handle = createByteChatHandler({
+    apiKey: key, fetcher: async () => upstream("Verily, here is the link."),
+  });
+  const result = await handle(request([{ role: "user", content: "Can I see his résumé?" }]));
+  assert.deepEqual(await result.json(), { reply: "Verily, here is the link.", links: ["resume"] });
+  const project = await handle(request([{ role: "user", content: "Show me Resume Match demo." }]));
+  assert.deepEqual(await project.json(), { reply: "Verily, here is the link.", links: ["resumematch-demo", "projects"] });
+  const astrix = await handle(request([{ role: "user", content: "Astrix GitHub and live demo please" }]));
+  assert.deepEqual(await astrix.json(), { reply: "Verily, here is the link.", links: ["astrix-source", "astrix-demo", "projects"] });
+});
+
+test("legacy JSON-shaped answers remain accepted, with unsafe IDs filtered", async () => {
+  const handle = createByteChatHandler({
+    apiKey: key,
+    fetcher: async () => Response.json({ choices: [{ message: {
+      content: JSON.stringify({ reply: "Well met!", links: ["about", "javascript:alert(1)"] }),
+    } }] }),
+  });
+  const result = await handle(request());
+  assert.deepEqual(await result.json(), { reply: "Well met!", links: ["about"] });
 });
 
 test("provider diagnostics identify unavailable models without exposing provider text", async () => {
@@ -127,7 +177,7 @@ test("upstream errors and malformed outputs never leak provider detail", async (
   for (const [response, status] of [
     [new Response("secret-with-provider-debug-details", { status: 401 }), 502],
     [new Response("quota internal debug", { status: 429 }), 429],
-    [Response.json({ choices: [{ message: { content: "not JSON" } }] }), 502],
+    [Response.json({ choices: [{ message: { content: "", reasoning: "secret reasoning" } }] }), 502],
   ] as const) {
     const handle = createByteChatHandler({ apiKey: key, fetcher: async () => response });
     const result = await handle(request());
@@ -136,6 +186,7 @@ test("upstream errors and malformed outputs never leak provider detail", async (
     assert.ok(!raw.includes("secret-with-provider-debug-details"));
     assert.ok(!raw.includes("quota internal debug"));
     assert.ok(!raw.includes(key));
+    assert.ok(!raw.includes("secret reasoning"));
   }
 });
 

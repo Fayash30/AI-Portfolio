@@ -1,12 +1,11 @@
 import { BYTE_SYSTEM_PROMPT } from "./byteKnowledge.ts";
 import {
-  BYTE_LINKS,
   isByteLink,
   MAX_HISTORY,
   MAX_QUESTION_CHARS,
   MAX_REPLY_CHARS,
 } from "../src/data/byteChat.ts";
-import type { ByteReply, ChatTurn } from "../src/data/byteChat.ts";
+import type { ByteLink, ByteReply, ChatTurn } from "../src/data/byteChat.ts";
 import { PORTFOLIO_SECTIONS } from "../src/data/portfolioFacts.ts";
 
 const DEFAULT_MODEL = "openai/gpt-oss-20b";
@@ -102,21 +101,59 @@ function validate(value: unknown): { turns: ChatTurn[]; section: string } {
   return { turns, section };
 }
 
-function parseReply(payload: unknown): ByteReply {
+// Direct navigation requests still work if the model omits its optional footer.
+function directLinks(question: string): ByteLink[] {
+  const links: ByteLink[] = [];
+  const q = question.toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "");
+  if (/\b(resume|cv)\b/.test(q.replace(/resume\s*match/g, ""))) links.push("resume");
+  if (/\b(email|e-mail|mail)\b/.test(q)) links.push("email");
+  if (/\bcontact\b/.test(q)) links.push("contact");
+  if (/\blinkedin\b/.test(q)) links.push("linkedin");
+  const source = /\b(github|repo|repository|source code|source)\b/.test(q);
+  const demo = /\b(demo|live|try|preview)\b/.test(q);
+  if (/\bastrix\b/.test(q)) {
+    if (source) links.push("astrix-source");
+    if (demo) links.push("astrix-demo");
+    if (source || demo) links.push("projects");
+  } else if (/\bagentgate\b/.test(q)) {
+    if (source) links.push("agentgate-source");
+    if (source || demo) links.push("projects");
+  } else if (/\bresume\s*match\b/.test(q)) {
+    if (source) links.push("resumematch-source");
+    if (demo) links.push("resumematch-demo");
+    if (source || demo) links.push("projects");
+  } else if (source) links.push("github");
+  return [...new Set(links)].slice(0, 3);
+}
+
+function parseReply(payload: unknown, question: string): ByteReply {
   if (!object(payload) || !Array.isArray(payload.choices)) throw Error("Missing choices");
   const choice: unknown = payload.choices[0];
   if (!object(choice) || !object(choice.message) || typeof choice.message.content !== "string") {
     throw Error("Missing reply");
   }
-  const result: unknown = JSON.parse(choice.message.content);
-  if (!object(result) || typeof result.reply !== "string" || !result.reply.trim()) {
-    throw Error("Invalid reply");
+  // Read only the final answer, never the model's separate reasoning field.
+  let answer = choice.message.content.trim();
+  // Plain text is valid on its own. A link footer is optional and never shown to visitors.
+  const footer = answer.match(/\s*\[\[\s*links\s*:\s*([^\]\r\n]*)\]\]\s*$/i);
+  let selected: unknown[] = [];
+  if (footer) {
+    selected = footer[1].split(",").map(id => id.trim().toLowerCase());
+    answer = answer.slice(0, footer.index).trim();
   }
-  const reply = result.reply.trim().slice(0, MAX_REPLY_CHARS);
-  const links = Array.isArray(result.links)
-    ? [...new Set(result.links.filter(isByteLink))].slice(0, 3)
-    : [];
-  return { reply, links };
+  // Tolerate legacy JSON-shaped completions, without requiring JSON output from Groq.
+  if (answer.startsWith("{")) {
+    try {
+      const value: unknown = JSON.parse(answer);
+      if (object(value) && typeof value.reply === "string" && value.reply.trim()) {
+        answer = value.reply.trim();
+        if (Array.isArray(value.links)) selected = [...selected, ...value.links];
+      }
+    } catch { /* ordinary plain text beginning with a brace is still plain text */ }
+  }
+  if (!answer) throw Error("Missing reply");
+  const links = [...new Set([...directLinks(question), ...selected.filter(isByteLink)])].slice(0, 3);
+  return { reply: answer.slice(0, MAX_REPLY_CHARS), links };
 }
 
 // Only fixed diagnostic labels are logged, never a provider's message/body,
@@ -141,35 +178,15 @@ async function providerHint(response: Response) {
   }
 }
 
-/** Request parameters are model-specific: GPT-OSS uses reasoning tokens,
- * so reserve completion room and apply the supported strict JSON schema.
- * Other configured models keep the original JSON-object contract. */
+/** Keep generation bounded, but do not enforce a provider-side output schema.
+ * Groq can reject an otherwise normal chat response when JSON validation fails.
+ * Plain text plus an optional allowlisted link footer avoids that failure mode. */
 function generationSettings(model: string) {
   if (model === "openai/gpt-oss-20b" || model === "openai/gpt-oss-120b") {
-    return {
-      reasoning_effort: "low",
-      max_completion_tokens: 1500,
-      response_format: {
-        type: "json_schema",
-        json_schema: {
-          name: "sir_byte_reply",
-          strict: true,
-          schema: {
-            type: "object",
-            properties: {
-              reply: { type: "string" },
-              links: { type: "array", items: { type: "string", enum: BYTE_LINKS } },
-            },
-            required: ["reply", "links"],
-            additionalProperties: false,
-          },
-        },
-      },
-    };
+    return { reasoning_effort: "low", max_completion_tokens: 1500 };
   }
   return {
     max_completion_tokens: 500,
-    response_format: { type: "json_object" },
     ...(model === "qwen/qwen3.8-27b" ? { reasoning_effort: "none" } : {}),
   };
 }
@@ -260,7 +277,7 @@ export function createByteChatHandler(options: Options) {
         return json({ error: "Sir Byte could not reach the forge. Please try again later." }, 502);
       }
       try {
-        return json(parseReply(await response.json()));
+        return json(parseReply(await response.json(), input.turns.at(-1)!.content));
       } catch {
         diagnostic("Groq returned an invalid or incomplete chat response.");
         return json({ error: "Sir Byte could not read the forge’s reply. Please try again." }, 502);
