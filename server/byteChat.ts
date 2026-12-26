@@ -1,5 +1,6 @@
 import { BYTE_SYSTEM_PROMPT } from "./byteKnowledge.ts";
 import {
+  BYTE_LINKS,
   isByteLink,
   MAX_HISTORY,
   MAX_QUESTION_CHARS,
@@ -8,7 +9,7 @@ import {
 import type { ByteReply, ChatTurn } from "../src/data/byteChat.ts";
 import { PORTFOLIO_SECTIONS } from "../src/data/portfolioFacts.ts";
 
-const DEFAULT_MODEL = "llama-3.3-70b-versatile";
+const DEFAULT_MODEL = "openai/gpt-oss-20b";
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 const MAX_BODY_BYTES = 24_000;
 const WINDOW_MS = 60_000;
@@ -19,6 +20,7 @@ type Options = {
   apiKey?: string;
   model?: string;
   fetcher?: typeof fetch;
+  onDiagnostic?: (message: string) => void;
 };
 
 class InvalidRequest extends Error {
@@ -117,9 +119,66 @@ function parseReply(payload: unknown): ByteReply {
   return { reply, links };
 }
 
+// Only fixed diagnostic labels are logged, never a provider's message/body,
+// generated text, visitor conversation, or key.
+async function providerHint(response: Response) {
+  const payload: unknown = await response.json().catch(() => null);
+  const code = object(payload) && object(payload.error) ? payload.error.code : null;
+  switch (code) {
+    case "model_decommissioned":
+    case "model_not_found":
+    case "model_permission_blocked":
+      return "Model unavailable; check GROQ_MODEL and your account's enabled models.";
+    case "json_validate_failed":
+      return "The model failed JSON output validation.";
+    case "invalid_api_key":
+      return "Authentication failed; check the server-side GROQ_API_KEY.";
+    default:
+      if (response.status === 401) return "Authentication failed; check the server-side GROQ_API_KEY.";
+      if (response.status === 403 || response.status === 404) return "Check model access and GROQ_MODEL.";
+      if (response.status === 400) return "Provider rejected the request; check model compatibility.";
+      return "Provider request failed.";
+  }
+}
+
+/** Request parameters are model-specific: GPT-OSS uses reasoning tokens,
+ * so reserve completion room and apply the supported strict JSON schema.
+ * Other configured models keep the original JSON-object contract. */
+function generationSettings(model: string) {
+  if (model === "openai/gpt-oss-20b" || model === "openai/gpt-oss-120b") {
+    return {
+      reasoning_effort: "low",
+      max_completion_tokens: 1500,
+      response_format: {
+        type: "json_schema",
+        json_schema: {
+          name: "sir_byte_reply",
+          strict: true,
+          schema: {
+            type: "object",
+            properties: {
+              reply: { type: "string" },
+              links: { type: "array", items: { type: "string", enum: BYTE_LINKS } },
+            },
+            required: ["reply", "links"],
+            additionalProperties: false,
+          },
+        },
+      },
+    };
+  }
+  return {
+    max_completion_tokens: 500,
+    response_format: { type: "json_object" },
+    ...(model === "qwen/qwen3.8-27b" ? { reasoning_effort: "none" } : {}),
+  };
+}
+
 /** Same-origin, server-only handler. Rate limits are per running instance,
  * not a substitute for a distributed production quota or WAF. */
 export function createByteChatHandler(options: Options) {
+  const diagnostic = options.onDiagnostic ?? ((message: string) => console.warn("[Sir Byte]", message));
+  const model = options.model?.trim() || DEFAULT_MODEL;
   let windowStart = Date.now();
   let instanceCount = 0;
   const clientCounts = new Map<string, number>();
@@ -180,14 +239,13 @@ export function createByteChatHandler(options: Options) {
         },
         signal: AbortSignal.any([request.signal, AbortSignal.timeout(25_000)]),
         body: JSON.stringify({
-          model: options.model?.trim() || DEFAULT_MODEL,
+          model,
           messages: [
             { role: "system", content: BYTE_SYSTEM_PROMPT + "\nThe visitor is currently in the " + input.section + " section." },
             ...input.turns,
           ],
           temperature: 0.45,
-          max_completion_tokens: 500,
-          response_format: { type: "json_object" },
+          ...generationSettings(model),
         }),
       });
 
@@ -197,11 +255,18 @@ export function createByteChatHandler(options: Options) {
         });
       }
       if (!response.ok) {
+        diagnostic(`Groq HTTP ${response.status}. ${await providerHint(response)}`);
         // Do not expose upstream response bodies, credentials, prompts or provider details.
         return json({ error: "Sir Byte could not reach the forge. Please try again later." }, 502);
       }
-      return json(parseReply(await response.json()));
+      try {
+        return json(parseReply(await response.json()));
+      } catch {
+        diagnostic("Groq returned an invalid or incomplete chat response.");
+        return json({ error: "Sir Byte could not read the forge’s reply. Please try again." }, 502);
+      }
     } catch {
+      diagnostic("Groq connection failed or timed out.");
       return json({ error: "The forge did not answer in time. Please try again." }, 502);
     }
   };

@@ -61,6 +61,45 @@ test("valid conversation goes to Groq with bounded generation and safe links", a
   assert.equal(calls, 1);
 });
 
+test("the default GPT-OSS model uses low reasoning and strict structured output", async () => {
+  let calls = 0;
+  const handle = createByteChatHandler({
+    apiKey: key,
+    fetcher: async (_input, init) => {
+      calls++;
+      const body = JSON.parse(String(init?.body));
+      assert.equal(body.model, "openai/gpt-oss-20b");
+      assert.equal(body.reasoning_effort, "low");
+      assert.equal(body.max_completion_tokens, 1500);
+      assert.equal(body.response_format.type, "json_schema");
+      assert.equal(body.response_format.json_schema.strict, true);
+      assert.deepEqual(body.response_format.json_schema.schema.required, ["reply", "links"]);
+      assert.equal(body.response_format.json_schema.schema.additionalProperties, false);
+      return upstream("Well met!", ["about"]);
+    },
+  });
+  const response = await handle(request());
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { reply: "Well met!", links: ["about"] });
+  assert.equal(calls, 1);
+});
+
+test("provider diagnostics identify unavailable models without exposing provider text", async () => {
+  const logs: string[] = [];
+  const handle = createByteChatHandler({
+    apiKey: key,
+    onDiagnostic: (message) => logs.push(message),
+    fetcher: async () => Response.json({
+      error: { code: "model_decommissioned", message: "secret provider debug" },
+    }, { status: 400 }),
+  });
+  const response = await handle(request());
+  assert.equal(response.status, 502);
+  assert.match(logs.join(" "), /Groq HTTP 400.*Model unavailable/);
+  assert.ok(!logs.join(" ").includes("secret provider debug"));
+  assert.ok(!(await response.text()).includes("secret provider debug"));
+});
+
 test("no key means an honest unavailable response, not fabricated AI", async () => {
   const handle = createByteChatHandler({ fetcher: async () => { throw Error("must not call"); } });
   const result = await handle(request());
