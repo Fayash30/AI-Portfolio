@@ -69,6 +69,11 @@
   pointer-events: auto;
 }
 
+/* The project panel is to his left. Keep the speech bubble readable. */
+.sir-byte-dock[data-section="projects"] .sir-byte--pointing {
+  scale: -1 1;
+}
+
 /* A wandering knight never takes priority over the navigation controls. */
 .sir-byte-dock[data-mischief="patrol"] {
   z-index: 850;

@@ -10,6 +10,9 @@ import {
   FaEnvelope,
 } from "react-icons/fa6";
 
+import { getActivePortfolioSection } from "./portfolioNavigation";
+import type { PortfolioSectionId } from "./portfolioNavigation";
+
 import "./NavigationDock.css";
 
 const navigation = [
@@ -22,36 +25,13 @@ const navigation = [
 ];
 
 export default function NavigationDock() {
-  const [activeSection, setActiveSection] = useState("home");
+  const [activeSection, setActiveSection] = useState<PortfolioSectionId>("home");
 
   useEffect(() => {
     let frame = 0;
 
     const updateActiveSection = () => {
-      const threshold = window.innerHeight * 0.4;
-      let current = "home";
-
-      for (const item of navigation) {
-        const section = document.getElementById(item.id);
-
-        if (
-          section &&
-          section.getBoundingClientRect().top <= threshold
-        ) {
-          current = item.id;
-        }
-      }
-
-      const pageHeight = document.documentElement.scrollHeight;
-
-      if (
-        pageHeight > window.innerHeight &&
-        window.scrollY + window.innerHeight >= pageHeight - 4
-      ) {
-        current = navigation[navigation.length - 1].id;
-      }
-
-      setActiveSection(current);
+      setActiveSection(getActivePortfolioSection());
     };
 
     const handleScroll = () => {

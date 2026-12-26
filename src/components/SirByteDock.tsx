@@ -52,6 +52,7 @@ export default function SirByteDock({
       ref={dockRef}
       data-mischief={mischief?.kind ?? "rest"}
       data-moving={mischief?.moving ? "true" : undefined}
+      data-section={mischief?.section}
     >
       <div className="sir-byte-actor" ref={actorRef}>
         <div className="sir-byte-motion">
