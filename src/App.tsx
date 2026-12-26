@@ -19,7 +19,7 @@ export default function App() {
       </main>
 
       <NavigationDock />
-      <SirByteAssistant size={115} />
+      <SirByteAssistant size={145} />
     </>
   );
 }
