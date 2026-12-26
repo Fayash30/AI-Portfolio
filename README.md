@@ -52,4 +52,4 @@ Sir Byte's AI replies may occasionally be inaccurate. Chat messages are processe
 
 ---
 
-<sub>© 2026 Mohamed Fayash. This is a personal portfolio, not a reusable website template or mascot pack. Please do not copy or reuse its original design, personal imagery, branding, or Sir Byte character assets without permission. Third-party dependencies remain subject to their respective licenses.</sub>
+<sub>© 2026 Mohamed Fayash.</sub>
