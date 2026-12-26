@@ -45,12 +45,6 @@
   50% { transform: translateY(-12px); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sir-byte {
-    animation: none;
-  }
-}
-
 @keyframes blink {
   0%, 94% {
     background-position: 0% 0%;
@@ -95,4 +89,11 @@
   50%  { background-position: 66.667% 100%; }
   75%  { background-position: 100% 100%; }
   100% { background-position: 0% 100%; }
+}
+
+/* Applies to every sprite, including wave and typing. */
+@media (prefers-reduced-motion: reduce) {
+  .sir-byte {
+    animation: none !important;
+  }
 }

@@ -45,3 +45,82 @@
     max-width: 72px;
   }
 }
+
+/* Visual locomotion is separate from the sprite's existing pose animation. */
+.sir-byte-dock {
+  pointer-events: none;
+}
+
+.sir-byte-actor,
+.sir-byte-motion {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+}
+
+.sir-byte-dock .sir-byte-trigger {
+  pointer-events: auto;
+}
+
+/* A wandering knight never takes priority over the navigation controls. */
+.sir-byte-dock[data-mischief="patrol"] {
+  z-index: 850;
+}
+
+.sir-byte-dock[data-mischief="patrol"][data-moving="true"] .sir-byte-motion {
+  animation: byte-scurry 0.36s ease-in-out infinite;
+  transform-origin: center bottom;
+  will-change: transform;
+}
+
+.sir-byte-dock[data-moving="true"] .sir-byte-actor {
+  will-change: transform;
+}
+
+@keyframes byte-scurry {
+  0%, 100% { transform: translateY(0) rotate(-3deg) scale(1.035, .965); }
+  45% { transform: translateY(-11px) rotate(3deg) scale(.98, 1.035); }
+  70% { transform: translateY(-5px) rotate(0deg); }
+}
+
+.sir-byte-embers {
+  position: absolute;
+  z-index: -1;
+  inset: auto 12% 7%;
+  height: 15px;
+  pointer-events: none;
+}
+
+.sir-byte-embers i {
+  position: absolute;
+  bottom: 0;
+  left: 15%;
+  width: 4px;
+  height: 4px;
+  background: #f5d591;
+  border-radius: 50%;
+  box-shadow: 0 0 7px #d4af65;
+  animation: byte-spark .7s ease-out infinite;
+}
+
+.sir-byte-embers i:nth-child(2) {
+  left: 52%;
+  animation-delay: .18s;
+}
+
+.sir-byte-embers i:nth-child(3) {
+  left: 85%;
+  animation-delay: .37s;
+}
+
+@keyframes byte-spark {
+  from { opacity: .9; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-14px) scale(.35); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sir-byte-motion,
+  .sir-byte-embers i {
+    animation: none !important;
+  }
+}

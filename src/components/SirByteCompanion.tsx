@@ -8,6 +8,8 @@ import "./SirByteCompanion.css";
 interface CompanionProps {
   size?: number;
   activity?: SirByteState;
+  ambientPose?: SirByteState;
+  ambientMessage?: string;
   sleepAfterMs?: number;
   onActivate?: () => void;
   showBubble?: boolean;
@@ -31,6 +33,8 @@ const MESSAGES: Partial<Record<SirByteState, string>> = {
 export default function SirByteCompanion({
   size = 120,
   activity,
+  ambientPose,
+  ambientMessage,
   sleepAfterMs = 20000,
   onActivate,
   showBubble = true,
@@ -38,7 +42,7 @@ export default function SirByteCompanion({
   const [pose, setPose] = useState<SirByteState>("wave");
   const [greetingIndex, setGreetingIndex] = useState(0);
 
-  const currentState = activity ?? pose;
+  const currentState = activity ?? ambientPose ?? pose;
 
   useEffect(() => {
     // External AI activity takes priority.
@@ -79,15 +83,17 @@ export default function SirByteCompanion({
     onActivate?.();
   }
 
-  const message =
-    currentState === "wave"
+  const isAmbient = activity === undefined && ambientPose !== undefined;
+  const message = isAmbient
+    ? ambientMessage
+    : currentState === "wave"
       ? GREETINGS[greetingIndex]
       : MESSAGES[currentState];
 
   return (
     <div className="sir-byte-companion">
       {showBubble && message && (
-        <div className="sir-byte-bubble" role="status">
+        <div className="sir-byte-bubble" role={isAmbient ? undefined : "status"} aria-hidden={isAmbient || undefined}>
           {message}
         </div>
       )}

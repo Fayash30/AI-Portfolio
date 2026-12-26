@@ -27,3 +27,5 @@ npm run lint
 Project content is maintained in `src/data/portfolio.ts`, with the portfolio sections in `src/components/PortfolioSections.tsx`. The approved Arrival and Sir Byte components remain independent, so the companion can be connected to an AI service later.
 
 The downloadable resume is an unchanged PDF in `public/`; contact and resume URLs are maintained in `src/data/contact.ts`. The Arsenal animations pause outside the viewport and respect reduced-motion preferences.
+
+Sir Byte's autonomous mischief lives in `src/components/useSirByteMischief.ts`: after a quiet period, he patrols the desktop navigation dock, hops, or salutes, then takes a randomized break. Narrow screens use stationary antics. Navigation, focus, visibility and reduced-motion settings take priority. `SirByteDock` accepts an `activity` pose (which overrides the idle behavior), an `onActivate` callback, and `playful={false}` for use when a future chat panel is open.
