@@ -22,7 +22,7 @@ function parseReply(value: unknown): ByteReply {
 export default function useSirByteChat() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [phase, setPhase] = useState<ChatPhase>("idle");
-  const [partialReply, setPartialReply] = useState("");
+  const [typingReply, setTypingReply] = useState<{ content: string; progress: number } | null>(null);
   const [error, setError] = useState("");
   const serial = useRef(0);
   const active = useRef<AbortController | null>(null);
@@ -56,7 +56,7 @@ export default function useSirByteChat() {
     const controller = new AbortController();
     active.current = controller;
     setError("");
-    setPartialReply("");
+    setTypingReply(null);
     setPhase("thinking");
     timeoutTimer.current = window.setTimeout(() => controller.abort(), 32_000);
     const turns = history.slice(-MAX_HISTORY).map(({ role, content }) => ({ role, content }));
@@ -90,7 +90,7 @@ export default function useSirByteChat() {
           id: ++serial.current, role: "assistant", content: result.reply, links: result.links,
         };
         setMessages((previous) => [...previous, message]);
-        setPartialReply("");
+        setTypingReply(null);
         setPhase("idle");
       };
 
@@ -99,23 +99,23 @@ export default function useSirByteChat() {
         return;
       }
 
-      // Reveal the completed response locally; never invent tokens or fake answers.
+      // Reveal the completed reply locally, using the same parsed formatting
+      // as the final message; no literal markup delimiters flash on screen.
+      setTypingReply({ content: result.reply, progress: 0 });
       setPhase("typing");
-      const text = Array.from(result.reply);
-      let cursor = 0;
       const start = performance.now();
-      const duration = Math.min(1600, Math.max(450, text.length * 5));
+      const duration = Math.min(1600, Math.max(450, Array.from(result.reply).length * 5));
       revealTimer.current = window.setInterval(() => {
         if (active.current !== controller) return;
-        cursor = Math.min(text.length, Math.ceil(((performance.now() - start) / duration) * text.length));
-        setPartialReply(text.slice(0, cursor).join(""));
-        if (cursor >= text.length) finish();
+        const progress = Math.min(1, (performance.now() - start) / duration);
+        if (progress >= 1) finish();
+        else setTypingReply({ content: result.reply, progress });
       }, 35);
     } catch (cause) {
       if (active.current !== controller) return;
       clearTimers();
       active.current = null;
-      setPartialReply("");
+      setTypingReply(null);
       setPhase("idle");
       setError(controller.signal.aborted
         ? "The forge was taking too long. Please try again."
@@ -139,7 +139,7 @@ export default function useSirByteChat() {
   function stop() {
     if (!active.current) return;
     cancelRequest();
-    setPartialReply("");
+    setTypingReply(null);
     setPhase("idle");
     setError("Reply stopped. You can try again.");
   }
@@ -147,10 +147,10 @@ export default function useSirByteChat() {
   function clear() {
     cancelRequest();
     setMessages([]);
-    setPartialReply("");
+    setTypingReply(null);
     setError("");
     setPhase("idle");
   }
 
-  return { messages, phase, partialReply, error, send, retry, stop, clear };
+  return { messages, phase, typingReply, error, send, retry, stop, clear };
 }

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { FaArrowRight, FaArrowUpRightFromSquare, FaPaperPlane, FaRotateLeft, FaStop, FaXmark } from "react-icons/fa6";
 import SirByte from "./SirByte";
+import ByteReplyContent from "./ByteReplyContent";
 import SirByteDock from "./SirByteDock";
 import useSirByteChat from "./useSirByteChat";
 import type { ChatMessage } from "./useSirByteChat";
@@ -24,7 +25,7 @@ function Message({ message, onNavigate }: { message: ChatMessage; onNavigate: ()
   return (
     <div className={`byte-message byte-message--${message.role}`}>
       <span className="byte-message-author">{message.role === "assistant" ? "Sir Byte" : "You"}</span>
-      <p>{message.content}</p>
+      {message.role === "assistant" ? <ByteReplyContent content={message.content} /> : <p>{message.content}</p>}
       {!!message.links?.length && (
         <div className="byte-message-links">
           {message.links.map((id) => {
@@ -103,7 +104,7 @@ export default function SirByteAssistant({ size = 115 }: { size?: number }) {
     if (!open || !shouldScroll.current) return;
     const list = messageList.current;
     if (list) list.scrollTop = list.scrollHeight;
-  }, [open, chat.messages, chat.partialReply, chat.phase, chat.error]);
+  }, [open, chat.messages, chat.typingReply, chat.phase, chat.error]);
 
   function send(message: string) {
     shouldScroll.current = true;
@@ -204,10 +205,10 @@ export default function SirByteAssistant({ size = 115 }: { size?: number }) {
                 <span className="byte-message-author">Sir Byte</span><span className="byte-typing-dots"><i /><i /><i /></span>
               </div>
             )}
-            {chat.phase === "typing" && (
+            {chat.phase === "typing" && chat.typingReply && (
               <div className="byte-message byte-message--assistant" aria-hidden="true">
                 <span className="byte-message-author">Sir Byte</span>
-                <p>{chat.partialReply}<span className="byte-reveal-caret" /></p>
+                <ByteReplyContent content={chat.typingReply.content} progress={chat.typingReply.progress} />
               </div>
             )}
             {chat.error && (

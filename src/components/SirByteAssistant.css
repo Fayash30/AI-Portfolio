@@ -175,6 +175,80 @@
   margin: 0;
 }
 
+/* Restricted rich text inside AI replies. Lists have real hanging
+   indents and readable spacing instead of raw Markdown characters. */
+.byte-reply-content {
+  display: grid;
+  gap: .65em;
+  min-width: 0;
+  color: var(--text);
+  font-size: .87rem;
+  line-height: 1.54;
+  overflow-wrap: anywhere;
+}
+
+.byte-reply-content p,
+.byte-reply-content li,
+.byte-reply-content blockquote,
+.byte-reply-content h3 {
+  font-size: inherit;
+  line-height: inherit;
+  white-space: pre-wrap;
+  margin: 0;
+}
+
+.byte-reply-content h3 {
+  color: var(--gold-bright);
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.byte-reply-content strong {
+  color: #f2e5c9;
+  font-weight: 650;
+}
+
+.byte-reply-content em { color: #e5d9c4; }
+
+.byte-reply-content ul,
+.byte-reply-content ol {
+  list-style-position: outside;
+  padding-left: 1.25em;
+  margin: 0;
+}
+
+.byte-reply-content ul { list-style-type: disc; }
+.byte-reply-content ol { list-style-type: decimal; }
+.byte-reply-content li + li { margin-top: .4em; }
+.byte-reply-content li::marker { color: var(--gold); font-weight: 600; }
+
+.byte-reply-content blockquote {
+  padding-left: .8em;
+  border-left: 2px solid #d4af655e;
+  color: #d3c9b8;
+}
+
+.byte-reply-content code {
+  font: .92em ui-monospace, Consolas, monospace;
+  color: #f1d79e;
+  background: #0f1016;
+  border-radius: 4px;
+  padding: .12em .3em;
+  overflow-wrap: anywhere;
+}
+
+.byte-reply-content pre {
+  margin: 0;
+  padding: .75em;
+  background: #0f1016;
+  border: 1px solid #d4af6530;
+  border-radius: 7px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+}
+
+.byte-reply-content pre code { padding: 0; background: transparent; }
+
 .byte-starters {
   display: grid;
   grid-template-columns: 1fr;

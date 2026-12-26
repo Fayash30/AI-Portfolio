@@ -72,7 +72,7 @@ test("the default GPT-OSS model uses low reasoning and does not require JSON mod
       assert.equal(body.reasoning_effort, "low");
       assert.equal(body.max_completion_tokens, 1500);
       assert.equal(body.response_format, undefined);
-      assert.ok(body.messages[0].content.includes("Speak directly in plain text"));
+      assert.ok(body.messages[0].content.includes("Speak directly in readable text"));
       return upstream("Well met!", ["about"]);
     },
   });
