@@ -45,12 +45,12 @@ Click the knight to open his conversation panel. He answers about the public por
 
    ```dotenv
    GROQ_API_KEY=your_groq_key_here
-   GROQ_MODEL=llama-3.3-70b-versatile
+   GROQ_MODEL=openai/gpt-oss-20b
    ```
 
 4. Run `npm run dev` and click Sir Byte. The Vite development server handles `/api/sir-byte`; no second terminal, Python server, or extra package is needed. Restart Vite after changing the environment file. The same local endpoint works with `npm run build && npm run preview`.
 
-The model is configurable; use an available Groq model that supports JSON object output if the default is not enabled on your account. **Never use a `VITE_GROQ_API_KEY` variable**, embed a key in client code, or commit an actual environment file. No credential is included in this repository. Check `git check-ignore .env.local` before committing.
+If you pulled an update after configuring your own .env.local, update its GROQ_MODEL value manually. Groq retired Llama 3.3 70B for free/developer accounts on August 16, 2026. If the chat returns 502, check the Vite terminal for the sanitized provider HTTP status and troubleshooting hint. The model is configurable; use an available Groq model that supports JSON object output if the default is not enabled on your account. **Never use a `VITE_GROQ_API_KEY` variable**, embed a key in client code, or commit an actual environment file. No credential is included in this repository. Check `git check-ignore .env.local` before committing.
 
 ### Architecture
 
