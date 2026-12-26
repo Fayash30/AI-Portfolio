@@ -6,6 +6,7 @@
 }
 
 .sir-byte-trigger {
+  position: relative;
   border: none;
   background: transparent;
   padding: 0;
@@ -39,4 +40,90 @@
   text-align: center;
   box-shadow: 0 8px 24px #0005;
   pointer-events: none;
+}
+
+
+/* The invitation travels with the sprite without changing the patrol's
+   measured width or resting perch. Both pill and knight open the same chat. */
+.sir-byte-invite {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 3px);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: max-content;
+  max-width: min(190px, calc(100vw - 112px));
+  padding: 9px 12px;
+  border: 1px solid #d4af6570;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #24201a, #14151c);
+  color: #f4dcaa;
+  box-shadow: 0 7px 20px #0007, inset 0 1px #f5d59112;
+  text-align: left;
+  transition: border-color .2s, background .2s, box-shadow .2s;
+}
+
+.sir-byte-invite > svg {
+  flex: none;
+  font-size: 1.08rem;
+  color: #e5bb70;
+}
+
+.sir-byte-invite-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.sir-byte-invite-copy strong {
+  font-size: .76rem;
+  font-weight: 650;
+  line-height: 1.16;
+}
+
+.sir-byte-invite-copy small {
+  font-size: .65rem;
+  color: #c4b8a2;
+  line-height: 1.25;
+}
+
+.sir-byte-trigger:hover .sir-byte-invite,
+.sir-byte-trigger:focus-visible .sir-byte-invite {
+  border-color: #f3ce84;
+  background: linear-gradient(135deg, #30271b, #18191f);
+  box-shadow: 0 0 18px #d4af6525, 0 7px 20px #0007;
+}
+
+/* A running or searching knight keeps his full sprite silhouette. */
+.sir-byte-dock[data-mischief="patrol"] .sir-byte-invite {
+  visibility: hidden;
+}
+
+/* Keep the label above the sprite wherever there is not enough
+   clear horizontal room beside the navigation dock for a lower label. */
+@media (max-width: 900px), (max-height: 499px) {
+  .sir-byte-invite {
+    top: auto;
+    bottom: calc(100% + 4px);
+  }
+  .sir-byte-dock .sir-byte-companion .sir-byte-bubble {
+    bottom: calc(100% + 64px);
+  }
+}
+
+@media (max-width: 600px) {
+  .sir-byte-invite {
+    gap: 7px;
+    padding: 7px 9px;
+    border-radius: 10px;
+  }
+  .sir-byte-dock .sir-byte-companion .sir-byte-bubble { bottom: calc(100% + 56px); }
+  .sir-byte-invite > svg { font-size: .95rem; }
+  .sir-byte-invite-copy strong { font-size: .7rem; }
+  .sir-byte-invite-copy small { font-size: .6rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sir-byte-invite { transition: none; }
 }

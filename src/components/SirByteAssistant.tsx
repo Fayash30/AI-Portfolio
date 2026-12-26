@@ -18,7 +18,7 @@ const STARTERS = [
   "May I see his resume?",
 ];
 
-const GREETING = "Hail, traveller! I am Sir Byte, keeper of this forge and guide to Fayash's work. What dost thou wish to know?";
+const GREETING = "Hail, traveler! I’m Sir Byte, Fayash’s AI portfolio guide. Ask me about his projects, skills, or experience!";
 
 function Message({ message, onNavigate }: { message: ChatMessage; onNavigate: () => void }) {
   return (
@@ -127,7 +127,7 @@ export default function SirByteAssistant({ size = 115 }: { size?: number }) {
   }
 
   const status = chat.phase === "thinking" ? "Consulting the archives…" :
-    chat.phase === "typing" ? "Penning a reply…" : "Portfolio guide";
+    chat.phase === "typing" ? "Penning a reply…" : "AI portfolio guide";
 
   return (
     <>

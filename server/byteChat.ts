@@ -43,7 +43,7 @@ function json(data: unknown, status = 200, extraHeaders: Record<string, string> 
 
 async function readBody(request: Request) {
   if (Number(request.headers.get("content-length")) > MAX_BODY_BYTES) {
-    throw new InvalidRequest(413, "That scroll is too long, traveller.");
+    throw new InvalidRequest(413, "That scroll is too long, traveler.");
   }
   if (!request.body) throw new InvalidRequest(400, "No message was received.");
   const reader = request.body.getReader();
@@ -57,7 +57,7 @@ async function readBody(request: Request) {
       size += value.byteLength;
       if (size > MAX_BODY_BYTES) {
         await reader.cancel();
-        throw new InvalidRequest(413, "That scroll is too long, traveller.");
+        throw new InvalidRequest(413, "That scroll is too long, traveler.");
       }
       text += decoder.decode(value, { stream: true });
     }
@@ -88,7 +88,7 @@ function validate(value: unknown): { turns: ChatTurn[]; section: string } {
     const content = message.content.trim();
     const max = message.role === "user" ? MAX_QUESTION_CHARS : MAX_REPLY_CHARS;
     if (!content || content.length > max) {
-      throw new InvalidRequest(400, "Keep each question to 700 characters, traveller.");
+      throw new InvalidRequest(400, "Keep each question to 700 characters, traveler.");
     }
     return { role: message.role, content };
   });
@@ -126,6 +126,30 @@ function directLinks(question: string): ByteLink[] {
   return [...new Set(links)].slice(0, 3);
 }
 
+// A small final-pass safety net for familiar archaic forms that can slip
+// through the model's voice instructions. Keep knightly expressions and
+// technical vocabulary intact; only modernize explicit English archaisms.
+const modernTerms: Record<string, string> = {
+  "thou art": "you are", "art thou": "are you", "thou wert": "you were",
+  "wert thou": "were you", "thine eyes": "your eyes", "thine own": "your own",
+  thou: "you", thee: "you", thy: "your", thine: "yours", thyself: "yourself",
+  hast: "have", hath: "has", dost: "do", doth: "does", didst: "did",
+  wilt: "will", shalt: "shall", shouldst: "should", shouldnst: "shouldn't",
+  wouldst: "would", couldst: "could", canst: "can", mayest: "may",
+  mightst: "might", knowest: "know", seekest: "seek", wishest: "wish",
+  returnest: "return", needest: "need",
+};
+const archaicPattern = new RegExp("\\b(?:" + Object.keys(modernTerms).join("|") + ")\\b", "gi");
+
+function modernizeKnightVoice(answer: string) {
+  return answer.replace(archaicPattern, (term) => {
+    const replacement = modernTerms[term.toLowerCase()];
+    if (!replacement) return term;
+    if (term === term.toUpperCase()) return replacement.toUpperCase();
+    return /^[A-Z]/.test(term) ? replacement[0].toUpperCase() + replacement.slice(1) : replacement;
+  });
+}
+
 function parseReply(payload: unknown, question: string): ByteReply {
   if (!object(payload) || !Array.isArray(payload.choices)) throw Error("Missing choices");
   const choice: unknown = payload.choices[0];
@@ -153,7 +177,7 @@ function parseReply(payload: unknown, question: string): ByteReply {
   }
   if (!answer) throw Error("Missing reply");
   const links = [...new Set([...directLinks(question), ...selected.filter(isByteLink)])].slice(0, 3);
-  return { reply: answer.slice(0, MAX_REPLY_CHARS), links };
+  return { reply: modernizeKnightVoice(answer).slice(0, MAX_REPLY_CHARS), links };
 }
 
 // Only fixed diagnostic labels are logged, never a provider's message/body,
@@ -241,7 +265,7 @@ export function createByteChatHandler(options: Options) {
 
     const wait = takeToken(clientId.slice(0, 128) || "unknown");
     if (wait) {
-      return json({ error: "One question at a time, traveller. Give these tiny circuits a moment." }, 429, {
+      return json({ error: "One question at a time, traveler. Give these tiny circuits a moment." }, 429, {
         "Retry-After": String(wait),
       });
     }
@@ -267,7 +291,7 @@ export function createByteChatHandler(options: Options) {
       });
 
       if (response.status === 429) {
-        return json({ error: "The forge is busy at present. Pray, try again shortly." }, 429, {
+        return json({ error: "The forge is busy right now. Please try again shortly." }, 429, {
           "Retry-After": "30",
         });
       }

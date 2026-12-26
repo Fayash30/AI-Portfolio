@@ -111,6 +111,33 @@ test("the previously failing playful follow-up accepts ordinary text with no JSO
   assert.equal(calls, 1);
 });
 
+test("knightly replies use modern pronouns and verbs even if the provider slips", async () => {
+  assert.ok(BYTE_SYSTEM_PROMPT.includes("modern everyday English"));
+  assert.ok(BYTE_SYSTEM_PROMPT.includes("visual animations, not real code analysis"));
+  const handle = createByteChatHandler({
+    apiKey: key,
+    fetcher: async () => upstream("Hail, traveler! If thou wilt neglect me, I will wait for thy next quest. Shouldst thou need help, I can assist thee. Thou art welcome. Huzzah!", ["about"]),
+  });
+  const response = await handle(request([{ role: "user", content: "What happens when I don’t give you attention?" }]));
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    reply: "Hail, traveler! If you will neglect me, I will wait for your next quest. Should you need help, I can assist you. You are welcome. Huzzah!",
+    links: ["about"],
+  });
+});
+
+test("the voice filter does not rewrite ordinary technical terms or modern words", async () => {
+  const handle = createByteChatHandler({
+    apiKey: key,
+    fetcher: async () => upstream("Well met! The art of AI architecture requires thoughtful engineering. Shouldnst we inspect the project?"),
+  });
+  const response = await handle(request());
+  assert.deepEqual(await response.json(), {
+    reply: "Well met! The art of AI architecture requires thoughtful engineering. Shouldn't we inspect the project?",
+    links: [],
+  });
+});
+
 test("safe links are preserved even when the model omits metadata", async () => {
   const handle = createByteChatHandler({
     apiKey: key, fetcher: async () => upstream("Verily, here is the link."),

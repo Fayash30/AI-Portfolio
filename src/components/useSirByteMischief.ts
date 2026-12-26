@@ -21,10 +21,10 @@ type PendingReaction =
 const SECTION_REACTIONS: Record<PortfolioSectionId, Reaction> = {
   home: { pose: "wave", message: "Back at the forge, are we? Well met!" },
   about: { pose: "reading", message: "Behold the engineer behind the forge. A curious fellow." },
-  projects: { pose: "pointing", message: "Cast thine eyes upon his inventions! I checked for bugs. Mostly." },
+  projects: { pose: "pointing", message: "Behold his inventions! Ask me about any of them." },
   experience: { pose: "reading", message: "The chronicles of his adventures in AI. A fine read, indeed." },
   skills: { pose: "typing", message: "An arsenal of tools! Python, not a serpent. Trust me." },
-  contact: { pose: "wave", message: "Make thy acquaintance! A message costs thee no gold." },
+  contact: { pose: "wave", message: "Want to contact Fayash? A message costs no gold." },
 };
 
 const QUIET_TIME = 10_000;
@@ -175,7 +175,7 @@ export default function useSirByteMischief(
 
     function salute() {
       kind = "salute";
-      playPose("wave", false, "Verily, I am not a mere ornament.");
+      playPose("wave", false, "Not just a decoration! Chat with me about Fayash.");
       lastSpoke = Date.now();
       sequence = gsap.timeline({ onComplete: complete });
       sequence.to({}, { duration: 2.4 });
@@ -243,7 +243,7 @@ export default function useSirByteMischief(
           lastSectionSpeech.set(section, now);
         }
       } else if (now - lastSpoke >= SPEECH_GAP) {
-        message = "Thou returnest! I was beginning to rust.";
+        message = "You’re back! I was beginning to rust.";
       }
 
       if (message) lastSpoke = now;

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { FaRegCommentDots } from "react-icons/fa6";
 
 import SirByte from "./SirByte";
 import type { SirByteState } from "./sirByteStates";
@@ -17,18 +18,18 @@ interface CompanionProps {
 }
 
 const GREETINGS = [
-  "Hail, traveller! How may I assist thee?",
-  "Ah, a visitor! I was beginning to rust.",
-  "Well met! Thou hast awakened me.",
-  "Another human? Splendid. What dost thou seek?",
+  "Hail, traveler! Ask me about Fayash’s work.",
+  "Ah, a visitor! Chat with me before I rust.",
+  "Well met! Curious about Fayash? Just ask.",
+  "Another human? Splendid! Ask me about the engineer.",
 ];
 
 const MESSAGES: Partial<Record<SirByteState, string>> = {
   thinking: "Hmm... allow me to consult the archives.",
-  typing: "Patience, traveller. I have but tiny hands.",
+  typing: "Patience, traveler. I have tiny hands.",
   reading: "Behold! A most curious invention.",
   celebrating: "HUZZAH!",
-  pointing: "Cast thine eyes upon this!",
+  pointing: "Behold! Take a look at this!",
 };
 
 export default function SirByteCompanion({
@@ -106,12 +107,19 @@ export default function SirByteCompanion({
         onPointerEnter={greet}
         onFocus={greet}
         onClick={handleClick}
-        aria-label="Chat with Sir Byte"
+        aria-label="Chat with Sir Byte about Fayash"
         aria-haspopup="dialog"
         aria-expanded={chatOpen}
         aria-controls={chatOpen ? "sir-byte-chat" : undefined}
       >
         <SirByte state={currentState} size={size} />
+        <span className="sir-byte-invite" aria-hidden="true">
+          <FaRegCommentDots />
+          <span className="sir-byte-invite-copy">
+            <strong>Chat with Sir Byte</strong>
+            <small>Ask about Fayash</small>
+          </span>
+        </span>
       </button>
     </div>
   );

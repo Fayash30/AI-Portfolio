@@ -118,7 +118,7 @@ export default function useSirByteChat() {
       setPartialReply("");
       setPhase("idle");
       setError(controller.signal.aborted
-        ? "The forge was taking too long. Pray, try again."
+        ? "The forge was taking too long. Please try again."
         : cause instanceof Error ? cause.message : "Sir Byte could not answer. Please try again.");
     }
   }
@@ -141,7 +141,7 @@ export default function useSirByteChat() {
     cancelRequest();
     setPartialReply("");
     setPhase("idle");
-    setError("Reply stopped. Thou mayest try again.");
+    setError("Reply stopped. You can try again.");
   }
 
   function clear() {
