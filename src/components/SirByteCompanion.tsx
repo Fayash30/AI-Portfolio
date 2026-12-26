@@ -13,6 +13,7 @@ interface CompanionProps {
   sleepAfterMs?: number;
   onActivate?: () => void;
   showBubble?: boolean;
+  chatOpen?: boolean;
 }
 
 const GREETINGS = [
@@ -38,6 +39,7 @@ export default function SirByteCompanion({
   sleepAfterMs = 20000,
   onActivate,
   showBubble = true,
+  chatOpen = false,
 }: CompanionProps) {
   const [pose, setPose] = useState<SirByteState>("wave");
   const [greetingIndex, setGreetingIndex] = useState(0);
@@ -104,7 +106,10 @@ export default function SirByteCompanion({
         onPointerEnter={greet}
         onFocus={greet}
         onClick={handleClick}
-        aria-label="Interact with Sir Byte"
+        aria-label="Chat with Sir Byte"
+        aria-haspopup="dialog"
+        aria-expanded={chatOpen}
+        aria-controls={chatOpen ? "sir-byte-chat" : undefined}
       >
         <SirByte state={currentState} size={size} />
       </button>

@@ -1,14 +1,7 @@
 // Share the section order and visibility rule between the navigation and Sir Byte.
-export const PORTFOLIO_SECTIONS = [
-  "home",
-  "about",
-  "projects",
-  "experience",
-  "skills",
-  "contact",
-] as const;
-
-export type PortfolioSectionId = (typeof PORTFOLIO_SECTIONS)[number];
+import { PORTFOLIO_SECTIONS } from "../data/portfolioFacts";
+import type { PortfolioSectionId } from "../data/portfolioFacts";
+export type { PortfolioSectionId } from "../data/portfolioFacts";
 
 export function getActivePortfolioSection(): PortfolioSectionId {
   const threshold = window.innerHeight * 0.4;

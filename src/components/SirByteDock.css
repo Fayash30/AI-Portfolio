@@ -53,6 +53,11 @@
   }
 }
 
+/* The animated knight moves into the chat header while the panel is open. */
+.sir-byte-dock[data-chat-open="true"] {
+  visibility: hidden;
+}
+
 /* Visual locomotion is separate from the sprite's existing pose animation. */
 .sir-byte-dock {
   pointer-events: none;

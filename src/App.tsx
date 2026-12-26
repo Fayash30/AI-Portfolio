@@ -1,6 +1,6 @@
 import Arrival from "./components/Arrival";
 import NavigationDock from "./components/NavigationDock";
-import SirByteDock from "./components/SirByteDock";
+import SirByteAssistant from "./components/SirByteAssistant";
 import ForgeFlow from "./components/ForgeFlow";
 import { About, Projects, Experience, Skills, Contact } from "./components/PortfolioSections";
 
@@ -19,7 +19,7 @@ export default function App() {
       </main>
 
       <NavigationDock />
-      <SirByteDock size={115} />
+      <SirByteAssistant size={115} />
     </>
   );
 }

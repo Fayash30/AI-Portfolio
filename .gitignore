@@ -12,6 +12,13 @@ dist
 dist-ssr
 *.local
 
+# Server-only credentials
+.env
+.env.*
+!.env.example
+.vercel
+.netlify
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

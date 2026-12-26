@@ -323,6 +323,7 @@ export function Skills() {
 }
 
 export function Contact() {
+  const [year] = useState(() => new Date().getFullYear());
   return (
     <PortfolioSection id="contact" title="Let's Connect." className="contact-section">
       <div className="contact-composition" data-forge-content>
@@ -353,7 +354,7 @@ export function Contact() {
         </div>
       </div>
       <footer className="portfolio-footer">
-        <span>© {new Date().getFullYear()} Mohamed Fayash</span>
+        <span>© {year} Mohamed Fayash</span>
         <a href="#home">Back to top <FaArrowUp aria-hidden="true" size={12} /></a>
       </footer>
     </PortfolioSection>

@@ -6,13 +6,15 @@ import useSirByteMischief from "./useSirByteMischief";
 import "./SirByteDock.css";
 
 type DockProps = ComponentProps<typeof SirByteCompanion> & {
-  /** Set false while the future chat panel is open. */
+  /** Set false while the chat is open or the AI is busy. */
   playful?: boolean;
+  chatOpen?: boolean;
 };
 
 export default function SirByteDock({
   size = 115,
   playful = true,
+  chatOpen = false,
   activity,
   ...props
 }: DockProps) {
@@ -53,12 +55,15 @@ export default function SirByteDock({
       data-mischief={mischief?.kind ?? "rest"}
       data-moving={mischief?.moving ? "true" : undefined}
       data-section={mischief?.section}
+      data-chat-open={chatOpen ? "true" : undefined}
+      aria-hidden={chatOpen || undefined}
     >
       <div className="sir-byte-actor" ref={actorRef}>
         <div className="sir-byte-motion">
           <SirByteCompanion
             size={size}
             activity={activity}
+            chatOpen={chatOpen}
             {...props}
             ambientPose={mischief?.pose}
             ambientMessage={mischief?.message}
