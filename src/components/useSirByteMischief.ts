@@ -4,7 +4,7 @@ import gsap from "gsap";
 import type { SirByteState } from "./sirByteStates";
 
 type Mischief = {
-  kind: "patrol" | "hop" | "salute";
+  kind: "patrol" | "salute";
   pose?: SirByteState;
   message?: string;
   moving?: boolean;
@@ -13,6 +13,8 @@ type Mischief = {
 const QUIET_TIME = 10_000;
 const COOLDOWN = 27_000;
 const COOLDOWN_JITTER = 12_000;
+const PATROL_SPEED = 170; // CSS pixels per second
+const SEARCH_DURATION = 3.6;
 
 /**
  * Autonomous visual behavior only. The actual AI activity and user activation
@@ -93,26 +95,23 @@ export default function useSirByteMischief(
       const home = actor.getBoundingClientRect();
       if (home.width <= 0 || bar.width < home.width * 2 + 40) return false;
 
-      // Perch just above the dock; the navigation remains fully clickable.
-      const center = home.left + home.width / 2;
-      const right = bar.right - home.width / 2 - center;
-      const left = bar.left + home.width / 2 - center;
-      const roof = Math.min(0, bar.top - home.bottom - 5);
-      if (Math.abs(right - left) < 100) return false;
+      // The home perch and dock roof share the same floor. Run along one
+      // horizontal path and turn around at the left edge of the navigation.
+      const left = bar.left - home.left;
+      if (left >= -100) return false;
+      const travelTime = gsap.utils.clamp(3.2, 8, Math.abs(left) / PATROL_SPEED);
 
       kind = "patrol";
       atHome = false;
-      playPose("idle", true);
+      playPose("running-left", true);
 
       sequence = gsap.timeline({ onComplete: complete });
       sequence
-        .to(actor, { x: right, y: roof, duration: 0.65, ease: "power2.inOut" })
-        .to(actor, { x: left, duration: 1.45, ease: "none" })
-        .call(() => playPose("wave"))
-        .to({}, { duration: 0.8 })
-        .call(() => playPose("idle", true))
-        .to(actor, { x: right, duration: 1.35, ease: "none" })
-        .to(actor, { x: 0, y: 0, duration: 0.65, ease: "power2.inOut" })
+        .to(actor, { x: left, duration: travelTime, ease: "none" })
+        .call(() => playPose("searching"))
+        .to({}, { duration: SEARCH_DURATION })
+        .call(() => playPose("running-right", true))
+        .to(actor, { x: 0, duration: travelTime, ease: "none" })
         .call(() => {
           atHome = true;
           playPose("pointing", false, "Patrol complete. No bugs in sight. Suspicious.");
@@ -120,23 +119,6 @@ export default function useSirByteMischief(
         .to({}, { duration: 2.5 });
 
       return true;
-    }
-
-    function hop() {
-      kind = "hop";
-      atHome = false;
-      playPose("idle", true);
-      sequence = gsap.timeline({ onComplete: complete });
-      sequence
-        .to(actor, { y: -30, duration: 0.23, ease: "power2.out" })
-        .to(actor, { y: 0, duration: 0.23, ease: "power2.in" })
-        .to(actor, { y: -17, duration: 0.18, ease: "power2.out" })
-        .to(actor, { y: 0, duration: 0.18, ease: "power2.in" })
-        .call(() => {
-          atHome = true;
-          playPose("wave", false, "A brief stretch of the pixels. Carry on.");
-        })
-        .to({}, { duration: 2.3 });
     }
 
     function salute() {
@@ -155,9 +137,8 @@ export default function useSirByteMischief(
 
       nextEligible = Date.now() + COOLDOWN + Math.random() * COOLDOWN_JITTER;
       const act = turn++ % 3;
-      if (act === 0 && patrol()) return;
-      if (act === 2 || (act === 1 && window.innerWidth <= 900)) salute();
-      else hop();
+      if (act !== 2 && patrol()) return;
+      salute();
     }
 
     // Hold the character where it is if someone reaches for it. Never make
@@ -172,8 +153,11 @@ export default function useSirByteMischief(
       if (hovering || focused) return;
       if (!atHome) {
         killSequence();
+        // If greeted mid-patrol, resume with a proper run back home.
+        const x = Number(gsap.getProperty(actor, "x"));
+        playPose("running-right", true);
         sequence = gsap.timeline({ onComplete: complete });
-        sequence.to(actor, { x: 0, y: 0, duration: 0.4, ease: "power2.out" });
+        sequence.to(actor, { x: 0, duration: gsap.utils.clamp(0.25, 8, Math.abs(x) / PATROL_SPEED), ease: "none" });
       } else {
         resetHome();
         schedule();

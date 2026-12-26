@@ -2,7 +2,14 @@
   position: fixed;
   right: 20px;
   bottom: 16px;
+  /* Aligned to the navigation roof on larger screens. */
   z-index: 1000;
+}
+
+@media (min-width: 901px) and (min-height: 500px) {
+  .sir-byte-dock {
+    bottom: var(--byte-floor, calc(109px + env(safe-area-inset-bottom)));
+  }
 }
 
 .sir-byte-dock .sir-byte-bubble {
@@ -67,20 +74,8 @@
   z-index: 850;
 }
 
-.sir-byte-dock[data-mischief="patrol"][data-moving="true"] .sir-byte-motion {
-  animation: byte-scurry 0.36s ease-in-out infinite;
-  transform-origin: center bottom;
-  will-change: transform;
-}
-
 .sir-byte-dock[data-moving="true"] .sir-byte-actor {
   will-change: transform;
-}
-
-@keyframes byte-scurry {
-  0%, 100% { transform: translateY(0) rotate(-3deg) scale(1.035, .965); }
-  45% { transform: translateY(-11px) rotate(3deg) scale(.98, 1.035); }
-  70% { transform: translateY(-5px) rotate(0deg); }
 }
 
 .sir-byte-embers {
@@ -119,7 +114,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sir-byte-motion,
   .sir-byte-embers i {
     animation: none !important;
   }

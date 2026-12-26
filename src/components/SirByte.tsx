@@ -1,6 +1,7 @@
 import atlas from "../assets/sir-byte-atlas.png";
 import blinkAtlas from "../assets/sir-byte-blink.png";
 import motionAtlas from "../assets/sir-byte-motion.png";
+import patrolAtlas from "../assets/sir-byte-patrol.webp";
 import { useEffect } from "react";
 import type { SirByteState } from "./sirByteStates";
 import "./SirByte.css";
@@ -19,6 +20,9 @@ const positions: Record<SirByteState, string> = {
   reading: "33.333% 100%",
   celebrating: "66.667% 100%",
   sleeping: "100% 100%",
+  "running-left": "0% 0%",
+  "running-right": "0% 0%",
+  searching: "0% 100%",
 };
 
 export default function SirByte({
@@ -27,19 +31,23 @@ export default function SirByte({
 }: SirByteProps) {
   const isIdle = state === "idle";
   const isMotion = state === "wave" || state === "typing";
+  const isPatrol = state === "running-left" || state === "running-right" || state === "searching";
 
   const sprite = isIdle
     ? blinkAtlas
     : isMotion
       ? motionAtlas
-      : atlas;
-    
+      : isPatrol
+        ? patrolAtlas
+        : atlas;
+
   useEffect(() => {
-  for (const src of [atlas, blinkAtlas, motionAtlas]) {
-    const image = new Image();
-    image.src = src;
-  }
-}, []);
+    for (const src of [atlas, blinkAtlas, motionAtlas, patrolAtlas]) {
+      const image = new Image();
+      image.src = src;
+    }
+  }, []);
+
   return (
     <div
       className={`sir-byte sir-byte--${state}`}

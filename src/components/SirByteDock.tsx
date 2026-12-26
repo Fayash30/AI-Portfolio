@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import type { ComponentProps } from "react";
 
 import SirByteCompanion from "./SirByteCompanion";
@@ -18,6 +18,28 @@ export default function SirByteDock({
 }: DockProps) {
   const dockRef = useRef<HTMLElement>(null);
   const actorRef = useRef<HTMLDivElement>(null);
+  // Match the desktop resting perch to the navigation roof. The patrol is
+  // now horizontal instead of sliding a seated character up toward the dock.
+  useEffect(() => {
+    const dock = dockRef.current;
+    const nav = document.querySelector<HTMLElement>(".navigation-dock");
+    if (!dock || !nav) return;
+
+    const alignPerch = () => {
+      const inset = parseFloat(getComputedStyle(nav).bottom);
+      dock.style.setProperty("--byte-floor", `${nav.offsetHeight + inset + 5}px`);
+    };
+
+    const observer = new ResizeObserver(alignPerch);
+    observer.observe(nav);
+    window.addEventListener("resize", alignPerch);
+    alignPerch();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", alignPerch);
+    };
+  }, []);
+
   const mischief = useSirByteMischief(
     dockRef,
     actorRef,

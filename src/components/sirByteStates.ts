@@ -7,6 +7,9 @@ export const STATES = [
   "reading",
   "celebrating",
   "sleeping",
+  "running-left",
+  "running-right",
+  "searching",
 ] as const;
 
 export type SirByteState = (typeof STATES)[number];
